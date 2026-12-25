@@ -1,0 +1,69 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "opnsdash.name" . }}
+  labels:
+    {{- include "opnsdash.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  tls:
+    - hosts: [{{ .Values.ingress.host | quote }}]
+      {{- with .Values.ingress.tlsSecret }}
+      secretName: {{ . }}
+      {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "opnsdash.name" . }}
+                port:
+                  name: http
+{{- end }}
+{{- if and .Values.tunnel.enabled .Values.tunnel.links.ingress.enabled }}
+{{- if and .Values.ingress.enabled (eq .Values.ingress.host .Values.tunnel.links.host) }}
+{{- fail "tunnel.links.host must differ from ingress.host: the web interface must not share the public host" }}
+{{- end }}
+---
+# Public: only the registration links.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "opnsdash.name" . }}-links
+  labels:
+    {{- include "opnsdash.labels" . | nindent 4 }}
+  {{- with .Values.tunnel.links.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.tunnel.links.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  tls:
+    - hosts: [{{ .Values.tunnel.links.host | quote }}]
+      {{- with .Values.tunnel.links.ingress.tlsSecret }}
+      secretName: {{ . }}
+      {{- end }}
+  rules:
+    - host: {{ .Values.tunnel.links.host | quote }}
+      http:
+        paths:
+          - path: /r/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "opnsdash.name" . }}-links
+                port:
+                  name: links
+{{- end }}

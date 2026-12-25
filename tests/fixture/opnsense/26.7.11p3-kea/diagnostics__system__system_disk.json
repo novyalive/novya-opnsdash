@@ -1,0 +1,1 @@
+{"devices":[{"device":"\/dev\/ufs\/OPNsense_Nano","type":"ufs","blocks":"15.0G","total":"15.0G","total_bytes":16078761984,"used":"2.64G","used_bytes":2830680064,"available":"11.1G","available_bytes":11961782272,"used_pct":19,"mountpoint":"\/"}]}

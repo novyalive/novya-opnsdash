@@ -1,0 +1,96 @@
+{
+  "version": "25.7.11_9",
+  "registered": "2026-11-15",
+  "user": "opnsdash-lab",
+  "note": "Real responses from a lab VM. Host names and MAC addresses are made up. Leases and the Dnsmasq static host are test rows inserted in the files that OPNsense reads.",
+  "url": {
+    "api/core/firmware/status": {
+      "code": 200,
+      "file": "core__firmware__status.json"
+    },
+    "api/core/firmware/running": {
+      "code": 200,
+      "file": "core__firmware__running.json"
+    },
+    "api/routes/gateway/status": {
+      "code": 200,
+      "file": "routes__gateway__status.json"
+    },
+    "api/diagnostics/traffic/interface": {
+      "code": 200,
+      "file": "diagnostics__traffic__interface.json"
+    },
+    "api/diagnostics/interface/get_interface_statistics": {
+      "code": 200,
+      "file": "diagnostics__interface__get_interface_statistics.json"
+    },
+    "api/diagnostics/system/system_information": {
+      "code": 200,
+      "file": "diagnostics__system__system_information.json"
+    },
+    "api/diagnostics/system/system_resources": {
+      "code": 200,
+      "file": "diagnostics__system__system_resources.json"
+    },
+    "api/diagnostics/system/system_time": {
+      "code": 200,
+      "file": "diagnostics__system__system_time.json"
+    },
+    "api/diagnostics/system/system_disk": {
+      "code": 200,
+      "file": "diagnostics__system__system_disk.json"
+    },
+    "api/diagnostics/system/system_temperature": {
+      "code": 200,
+      "file": "diagnostics__system__system_temperature.json"
+    },
+    "api/diagnostics/cpu_usage/stream": {
+      "code": 200,
+      "file": "diagnostics__cpu_usage__stream.txt"
+    },
+    "api/diagnostics/interface/get_arp": {
+      "code": 200,
+      "file": "diagnostics__interface__get_arp.json"
+    },
+    "api/diagnostics/interface/get_ndp": {
+      "code": 200,
+      "file": "diagnostics__interface__get_ndp.json"
+    },
+    "api/hostdiscovery/service/search": {
+      "code": 200,
+      "file": "hostdiscovery__service__search.json"
+    },
+    "api/kea/leases4/search": {
+      "code": 200,
+      "file": "kea__leases4__search.json"
+    },
+    "api/kea/leases6/search": {
+      "code": 200,
+      "file": "kea__leases6__search.json"
+    },
+    "api/dnsmasq/leases/search": {
+      "code": 200,
+      "file": "dnsmasq__leases__search.json"
+    },
+    "api/dhcpv4/leases/search_lease": {
+      "code": 200,
+      "file": "dhcpv4__leases__search_lease.json"
+    },
+    "api/dhcpv6/leases/search_lease": {
+      "code": 200,
+      "file": "dhcpv6__leases__search_lease.json"
+    },
+    "api/kea/dhcpv4/search_reservation": {
+      "code": 200,
+      "file": "kea__dhcpv4__search_reservation.json"
+    },
+    "api/kea/dhcpv6/search_reservation": {
+      "code": 200,
+      "file": "kea__dhcpv6__search_reservation.json"
+    },
+    "api/dnsmasq/settings/search_host": {
+      "code": 200,
+      "file": "dnsmasq__settings__search_host.json"
+    }
+  }
+}

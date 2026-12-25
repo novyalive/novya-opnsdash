@@ -1,0 +1,1 @@
+{"total":2,"rowCount":2,"current":1,"rows":[{"source":"discovery","interface_name":"hn0","ether_address":"02:00:5e:99:00:03","ip_address":"fe80::5eff:fe99:3","organization_name":"Microsoft Corporation"},{"source":"discovery","interface_name":"hn0","ether_address":"02:00:5e:99:00:02","ip_address":"fe80::1234:5678:9abc:def0","organization_name":"Microsoft Corporation"}]}

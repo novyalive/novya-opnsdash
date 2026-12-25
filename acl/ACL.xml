@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!--
+  opnsdash: read-only privileges for the dashboard (ADR 0001 and 0006).
+  Installed as /usr/local/opnsense/mvc/app/models/Opnsdash/Readonly/ACL/ACL.xml by
+  acl/install-acl.sh. Exact patterns only: no "*", no trailing slash, no query string.
+  The OPNsense ACL does not tell GET from POST: every URL below was chosen because, even as a
+  POST, it does not write the configuration, restart or install anything.
+  The HAProxy privilege reads the whole haproxy.conf, secrets included (ADR 0006): it is granted
+  separately. Never api/haproxy/export/download, which contains the private keys of certificates.
+  File version: 2
+-->
+<acl>
+    <page-opnsdash-readonly-poll>
+        <name>Opnsdash: read-only polling</name>
+        <patterns>
+            <pattern>api/core/firmware/status</pattern>
+            <pattern>api/core/firmware/running</pattern>
+            <pattern>api/routes/gateway/status</pattern>
+            <pattern>api/diagnostics/traffic/interface</pattern>
+            <pattern>api/diagnostics/interface/get_interface_statistics</pattern>
+            <pattern>api/diagnostics/system/system_information</pattern>
+            <pattern>api/diagnostics/system/system_resources</pattern>
+            <pattern>api/diagnostics/system/system_time</pattern>
+            <pattern>api/diagnostics/system/system_disk</pattern>
+            <pattern>api/diagnostics/system/system_temperature</pattern>
+            <pattern>api/diagnostics/cpu_usage/stream</pattern>
+        </patterns>
+    </page-opnsdash-readonly-poll>
+    <page-opnsdash-readonly-devices>
+        <name>Opnsdash: read-only connected devices</name>
+        <patterns>
+            <pattern>api/diagnostics/interface/get_arp</pattern>
+            <pattern>api/diagnostics/interface/get_ndp</pattern>
+            <pattern>api/hostdiscovery/service/search</pattern>
+            <pattern>api/kea/leases4/search</pattern>
+            <pattern>api/kea/leases6/search</pattern>
+            <pattern>api/dnsmasq/leases/search</pattern>
+            <pattern>api/dhcpv4/leases/search_lease</pattern>
+            <pattern>api/dhcpv6/leases/search_lease</pattern>
+            <pattern>api/kea/dhcpv4/search_reservation</pattern>
+            <pattern>api/kea/dhcpv6/search_reservation</pattern>
+            <pattern>api/dnsmasq/settings/search_host</pattern>
+        </patterns>
+    </page-opnsdash-readonly-devices>
+    <page-opnsdash-readonly-haproxy>
+        <name>Opnsdash: read-only HAProxy</name>
+        <patterns>
+            <pattern>api/haproxy/export/config</pattern>
+        </patterns>
+    </page-opnsdash-readonly-haproxy>
+</acl>

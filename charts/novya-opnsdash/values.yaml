@@ -1,0 +1,72 @@
+image:
+  repository: ghcr.io/novyalive/novya-opnsdash
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Secret with the master key, created by you before installing (docs/kubernetes.md).
+# The chart never generates it: a new key would make the existing database unreadable.
+masterKey:
+  existingSecret: opnsdash-key
+  secretKey: key
+
+persistence:
+  size: 5Gi
+  # Empty: the cluster's default StorageClass.
+  storageClass: ""
+  accessModes: [ReadWriteOnce]
+  # Use a PersistentVolumeClaim you manage yourself.
+  existingClaim: ""
+  # Keep the data when the release is uninstalled.
+  keep: true
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+# Web interface: expose it only on your management network or VPN, always with HTTPS.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: opnsdash.example.internal
+  # Secret of type kubernetes.io/tls. Empty: the controller's default certificate.
+  tlsSecret: ""
+
+# Firewalls that reach the dashboard through a built-in WireGuard tunnel. Experimental on Kubernetes.
+tunnel:
+  enabled: false
+  # Public host:port the firewalls connect to (required).
+  endpoint: ""
+  # Tunnel network. It cannot change once firewalls are registered.
+  network: 10.254.0.0/16
+  service:
+    type: LoadBalancer
+    port: 51820
+    # Only with type NodePort.
+    nodePort: null
+    annotations: {}
+    # Local keeps the firewalls' source address.
+    externalTrafficPolicy: Local
+  # Public HTTPS host of the registration links; only /r/ is routed (required).
+  links:
+    host: ""
+    ingress:
+      enabled: true
+      className: ""
+      annotations: {}
+      tlsSecret: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 512Mi
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

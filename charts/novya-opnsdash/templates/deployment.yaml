@@ -1,0 +1,124 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "opnsdash.name" . }}
+  labels:
+    {{- include "opnsdash.labels" . | nindent 4 }}
+spec:
+  # One process on one SQLite file: do not scale it.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "opnsdash.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "opnsdash.selector" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      # Service variables such as OPNSDASH_PORT would clash with the application's prefix.
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: opnsdash
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            # Not under /run/secrets: some runtimes (CRI-O) mount their own files there.
+            - name: OPNSDASH_KEY_FILE
+              value: /etc/opnsdash/key
+            {{- if .Values.tunnel.enabled }}
+            - name: OPNSDASH_TUNNEL_LISTEN
+              value: "0.0.0.0:51820"
+            - name: OPNSDASH_TUNNEL_ENDPOINT
+              value: {{ required "tunnel.endpoint is required when the tunnel is enabled" .Values.tunnel.endpoint | quote }}
+            - name: OPNSDASH_TUNNEL_NETWORK
+              value: {{ .Values.tunnel.network | quote }}
+            - name: OPNSDASH_TUNNEL_LINK
+              value: {{ printf "https://%s" (required "tunnel.links.host is required when the tunnel is enabled" .Values.tunnel.links.host) | quote }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+            {{- if .Values.tunnel.enabled }}
+            - name: links
+              containerPort: 8081
+            - name: wireguard
+              containerPort: 51820
+              protocol: UDP
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: /api/state
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/state
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/state
+              port: http
+            periodSeconds: 30
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: key
+              mountPath: /etc/opnsdash
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "opnsdash.name" .)) }}
+        - name: key
+          secret:
+            secretName: {{ required "masterKey.existingSecret is required" .Values.masterKey.existingSecret }}
+            defaultMode: 0440
+            items:
+              - key: {{ .Values.masterKey.secretKey }}
+                path: key
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

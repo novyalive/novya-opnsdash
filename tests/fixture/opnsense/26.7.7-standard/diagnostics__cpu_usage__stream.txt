@@ -1,0 +1,10 @@
+event: message
+data: {"total":2,"user":1,"nice":0,"sys":1,"intr":0,"idle":98}
+
+
+event: message
+data: {"total":0,"user":0,"nice":0,"sys":0,"intr":0,"idle":100}
+
+
+event: message
+data: {"total":0,"user":0,"nice":0,"sys":0,"intr":0,"idle":100}

@@ -1,0 +1,28 @@
+# Docker Compose or Podman Compose. Create the master key first: see "Install" in README.md.
+services:
+  opnsdash:
+    image: ${OPNSDASH_IMAGE:-ghcr.io/novyalive/novya-opnsdash:latest}
+    container_name: opnsdash
+    restart: unless-stopped
+    ports:
+      # Local only: put an HTTPS reverse proxy in front (docs/reverse-proxy.md).
+      - "127.0.0.1:8080:8080"
+      # Tunnel only:
+      # - "51820:51820/udp"
+      # - "127.0.0.1:8081:8081"
+    # environment:
+    #   OPNSDASH_TUNNEL_LISTEN: 0.0.0.0:51820
+    #   OPNSDASH_TUNNEL_ENDPOINT: dash.example.com:51820
+    #   OPNSDASH_TUNNEL_LINK: https://dash.example.com
+    volumes:
+      - ./key:/run/secrets/opnsdash_key:ro
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
+    name: opnsdash-data

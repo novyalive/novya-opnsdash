@@ -1,0 +1,13 @@
+opnsdash is starting. Create the first user (it prints a temporary password):
+
+  kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "opnsdash.name" . }} -- /usr/local/bin/opnsdash user create <name>
+
+{{ if .Values.ingress.enabled -}}
+Then open https://{{ .Values.ingress.host }}
+{{- else -}}
+Then open http://localhost:8080 after running:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "opnsdash.name" . }} 8080:{{ .Values.service.port }}
+{{- end }}
+
+Back up the database and the master key, in two different places.
