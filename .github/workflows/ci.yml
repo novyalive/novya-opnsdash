@@ -13,6 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The denylist is private and never committed; CI runs the other checks.
+      - run: bash scripts/scan-clean.sh
+        env:
+          SCAN_DENYLIST: none
+      - run: bash scripts/test-release-notes.sh
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45

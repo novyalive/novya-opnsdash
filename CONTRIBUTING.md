@@ -23,3 +23,26 @@ node scripts/verify.mjs --image   # also builds the image and tries the containe
 - Use made-up data in tests, issues and screenshots.
 
 Contributions are accepted under the project's license, AGPL-3.0-or-later.
+
+## Releasing a version
+
+A version is released by pushing its tag, `v1.2.3`, on the commit of `main` that sets the version in `Cargo.toml` and in the chart. `.github/workflows/release.yml` then publishes the image, the chart and the GitHub release, whose title and notes are the tag's description. Write the description first, in a file outside the repository:
+
+```markdown
+v1.2.3: What the version brings, in one line
+
+### An area of the product
+- What changes, for whom, and what they do differently
+
+### Upgrading from 1.1
+- What to check or change before and after the upgrade
+```
+
+Then make the tag and push it:
+
+```sh
+git tag -a --cleanup=whitespace -F notes.md v1.2.3
+git push origin v1.2.3
+```
+
+Without `--cleanup=whitespace` git takes the lines that start with `#` for comments and drops the headings. A tag without a description, without the title or without notes publishes nothing (`scripts/release-notes.sh`).

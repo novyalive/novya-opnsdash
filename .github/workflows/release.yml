@@ -1,4 +1,6 @@
-# A tag vX.Y.Z publishes the image (amd64, arm64) and the Helm chart on ghcr.io.
+# A tag vX.Y.Z publishes the image (amd64, arm64) and the Helm chart on ghcr.io, then the GitHub
+# release, whose title and notes are the tag's description (scripts/release-notes.sh). Without a
+# description nothing is published.
 name: Release
 
 on:
@@ -10,7 +12,20 @@ permissions:
   packages: write
 
 jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The checkout keeps the tag's commit and may leave out the tag itself, with its description.
+      - name: The tag with its description
+        run: git fetch --force --depth=1 origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+      - run: bash scripts/release-notes.sh "$GITHUB_REF_NAME" notes
+
   image:
+    needs: release-notes
     strategy:
       matrix:
         include:
@@ -65,3 +80,24 @@ jobs:
           echo "$TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           helm package charts/novya-opnsdash --version "$version" --app-version "$version"
           helm push "novya-opnsdash-$version.tgz" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag with its description
+        run: git fetch --force --depth=1 origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+      - name: Create the GitHub release, unless it exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null && exit 0
+          bash scripts/release-notes.sh "$GITHUB_REF_NAME" notes
+          prerelease=()
+          case "${GITHUB_REF_NAME#v}" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "$(cat notes/title)" --notes-file notes/notes.md "${prerelease[@]}"
