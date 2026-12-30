@@ -101,3 +101,17 @@ jobs:
           case "${GITHUB_REF_NAME#v}" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "$(cat notes/title)" --notes-file notes/notes.md "${prerelease[@]}"
+
+  # The documentation site then describes the new version; a pre-release leaves it as it is. It is
+  # started on main, which alone may publish the pages.
+  docs-site:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run docs-site.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

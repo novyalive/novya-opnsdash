@@ -1,4 +1,4 @@
-# Docker Compose or Podman Compose. Create the master key first: see "Install" in README.md.
+# Docker Compose or Podman Compose. Create the master key first: see docs/docker.md.
 services:
   opnsdash:
     image: ${OPNSDASH_IMAGE:-ghcr.io/novyalive/novya-opnsdash:latest}

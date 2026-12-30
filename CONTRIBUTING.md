@@ -24,6 +24,19 @@ node scripts/verify.mjs --image   # also builds the image and tries the containe
 
 Contributions are accepted under the project's license, AGPL-3.0-or-later.
 
+## The documentation site
+
+`site/` makes [the site](https://novyalive.github.io/novya-opnsdash/) of the repository's Markdown files with [Starlight](https://starlight.astro.build/). The files stay where they are, readable on GitHub. `site/settings.mjs` says which files are pages and in which order: add a new page there.
+
+```sh
+cd site && npm ci
+npm run dev      # after changing a page, npm run pages
+npm test
+npm run build    # fails on a link to a page or a heading that is not there
+```
+
+Each final release publishes it on GitHub Pages (`.github/workflows/docs-site.yml`). To publish it by hand: `gh workflow run docs-site.yml -f version=1.2.3`, or without a version for `main`, which the site then says.
+
 ## Releasing a version
 
 A version is released by pushing its tag, `v1.2.3`, on the commit of `main` that sets the version in `Cargo.toml` and in the chart. `.github/workflows/release.yml` then publishes the image, the chart and the GitHub release, whose title and notes are the tag's description. Write the description first, in a file outside the repository:

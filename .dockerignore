@@ -7,6 +7,7 @@ web/.svelte-kit
 *.db
 *.db-*
 docs
+site
 charts
 deploy
 key

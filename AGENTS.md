@@ -13,6 +13,9 @@
 - **Domain language** is in `docs/glossary.md`, decisions with their reasons in `docs/adr/`. Use the
   glossary's terms in code, docs and interface.
 - **CI runs on GitHub-hosted runners** (`ubuntu-latest`).
+- **The guide** is `docs/guide/`, a page per task: a change of what users see or do updates its page,
+  and what an upgrade changes goes in `docs/upgrading.md`. The site in `site/` (Starlight) is made from
+  the repository's Markdown files, which stay where they are: `site/settings.mjs` lists its pages.
 - How to build, check and release: `CONTRIBUTING.md`.
 
 ## Clean repository

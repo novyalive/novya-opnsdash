@@ -31,116 +31,13 @@ Keep the web interface on your management network or VPN. Never expose it to the
 
 Kubernetes: see **[docs/kubernetes.md](docs/kubernetes.md)** (Helm chart or plain YAML).
 
-### Docker or Podman
+Docker or Podman: see **[docs/docker.md](docs/docker.md)**.
 
-The commands use `docker`; with Podman replace it with `podman`, except where noted.
+Then [register a firewall](docs/guide/firewalls.md): the dashboard guides you.
 
-1. **Create the master key**, once. It encrypts the firewalls' API secrets and the users' TOTP secrets in the database.
+## Documentation
 
-   ```sh
-   mkdir opnsdash && cd opnsdash
-   docker run --rm ghcr.io/novyalive/novya-opnsdash:latest key generate > key
-   ```
-
-   The container runs as user 65532, which must be able to read the file. Nobody else should:
-
-   ```sh
-   # Docker, or Podman as root
-   sudo chown 65532:65532 key && sudo chmod 400 key
-
-   # rootless Podman
-   podman unshare chown 65532:65532 key && podman unshare chmod 400 key
-   ```
-
-   On systems with SELinux (Fedora, RHEL) add `,Z` to the key volume in the next step: `:ro,Z`, and `:Z` to the backup folder in the commands further down.
-
-2. **Start it.**
-
-   ```sh
-   docker run -d --name opnsdash --restart unless-stopped \
-     -p 127.0.0.1:8080:8080 \
-     -v ./key:/run/secrets/opnsdash_key:ro \
-     -v opnsdash-data:/data \
-     ghcr.io/novyalive/novya-opnsdash:latest
-   ```
-
-   Or download [`compose.yaml`](compose.yaml) into the same folder and run `docker compose up -d`.
-
-3. **Create the first user.** The command prints a temporary password.
-
-   ```sh
-   docker exec opnsdash /usr/local/bin/opnsdash user create alice
-   ```
-
-4. **Sign in** at `http://localhost:8080`, or at your reverse proxy's address. You choose a new password and set up two-factor authentication. More users can be added in Settings › Users.
-
-   Lost phone: `docker exec opnsdash /usr/local/bin/opnsdash user reset-totp alice`.
-
-5. **Register a firewall** from Firewalls › Register a firewall. The page guides you: with *Direct* it lists the steps to do on the firewall; with *Tunnel* it gives you one command to run there as root.
-
-## Tunnel
-
-For firewalls the dashboard cannot reach, for example behind NAT or only on the internet. The firewall opens a WireGuard tunnel to the dashboard, which can use it only to reach the firewall's web interface.
-
-The firewalls must reach two things from the internet:
-
-- **UDP port 51820**, the tunnel;
-- **the registration links** over HTTPS with a publicly trusted certificate: only the path `/r/`, sent to port 8081 ([proxy example](docs/reverse-proxy.md#registration-links)).
-
-Add to the `docker run` above, or uncomment in `compose.yaml`:
-
-```sh
-  -p 51820:51820/udp -p 127.0.0.1:8081:8081 \
-  -e OPNSDASH_TUNNEL_LISTEN=0.0.0.0:51820 \
-  -e OPNSDASH_TUNNEL_ENDPOINT=dash.example.com:51820 \
-  -e OPNSDASH_TUNNEL_LINK=https://dash.example.com \
-```
-
-The default tunnel network is `10.254.0.0/16`. If it overlaps with one of yours, set `OPNSDASH_TUNNEL_NETWORK` **before** registering the first firewall: it cannot change afterwards. Do not run the container with the host's network: its internal forwards to the firewalls listen on `127.0.0.1`.
-
-## Settings
-
-| Variable | Default in the image | |
-|---|---|---|
-| `OPNSDASH_LISTEN` | `0.0.0.0:8080` | web interface address and port |
-| `OPNSDASH_DB` | `/data/opnsdash.db` | SQLite file |
-| `OPNSDASH_KEY_FILE` | `/run/secrets/opnsdash_key` | file with the master key |
-| `OPNSDASH_KEY` | | the master key itself, instead of the file |
-| `OPNSDASH_TUNNEL_LISTEN` | empty: Tunnel off | UDP address of the tunnel, e.g. `0.0.0.0:51820` |
-| `OPNSDASH_TUNNEL_ENDPOINT` | required with the Tunnel | public `host:port` the firewalls connect to |
-| `OPNSDASH_TUNNEL_NETWORK` | `10.254.0.0/16` | tunnel network |
-| `OPNSDASH_TUNNEL_LINK` | required with the Tunnel | public HTTPS address of the registration links |
-| `OPNSDASH_TUNNEL_LINK_LISTEN` | `0.0.0.0:8081` | HTTP address of the registration links |
-
-## Backup and restore
-
-You need **two things, kept in two different places**: the database and the master key. Without the key the API secrets, the TOTP secrets and the tunnel's private key cannot be read. The other way round, whoever steals only the database cannot use your API keys.
-
-If you lose the key, every firewall's API key and every user's TOTP must be set up again. With the Tunnel, the service also refuses to start until you delete the row in the database's `tunnel_key` table; then every Tunnel firewall must be removed, cleaned of its `opnsdash` WireGuard instance and peer, and registered again.
-
-Back up the database while the service runs (do not just copy the file):
-
-```sh
-mkdir -p backup
-docker run --rm -v opnsdash-data:/data -v ./backup:/backup alpine:3.22 \
-  sh -c 'apk add -q sqlite && sqlite3 /data/opnsdash.db ".backup /backup/opnsdash-$(date +%F).db"'
-```
-
-Restore, with **the same master key**:
-
-```sh
-docker stop opnsdash
-docker run --rm -v opnsdash-data:/data -v ./backup:/backup alpine:3.22 sh -c '
-  rm -f /data/opnsdash.db-wal /data/opnsdash.db-shm &&
-  cp /backup/<file>.db /data/opnsdash.db && chown 65532:65532 /data/opnsdash.db'
-docker start opnsdash
-```
-
-## Upgrade
-
-Back up, pull the new image, then remove and recreate the container with the same command (with Compose: `docker compose pull && docker compose up -d`). The database is migrated at startup. Going back to an older version means restoring the backup.
-
-An OPNsense upgrade can remove the read-only privilege file from a firewall. The dashboard shows "Limited access" or "Devices privilege lost": run the installation script again (with the Tunnel, use Regenerate credentials).
+**<https://novyalive.github.io/novya-opnsdash/>**, or [`docs/`](docs/README.md) in this repository: the guide, the installation, the [configuration](docs/configuration.md), backups and [upgrades](docs/upgrading.md).
 
 ## Security
 

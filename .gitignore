@@ -2,6 +2,8 @@
 web/node_modules
 web/build
 web/.svelte-kit
+site/node_modules
+site/dist
 *.db
 *.db-shm
 *.db-wal
